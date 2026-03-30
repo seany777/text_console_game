@@ -2,21 +2,46 @@
 #include<conio.h>
 #include<cstdlib>
 #include<windows.h>
+#include<fstream>
 using namespace std;
 void gotoxy(int x, int y){
     COORD pos = {(SHORT)x, (SHORT)y};
     SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), pos);
 }
-int input_space=32,input_esc=27,input_up=72,input_down=80,input_left=75,input_right=77;
+int input_space=32,input_esc=27,input_up=72,input_down=80,input_left=75,input_right=77,current_point;
 void game_main();
 void game_play();
 void game_key();
 void game_credit();
 int game_exit();
+void save_config(){
+    ofstream file("save_file.txt");
+    file << input_space << "\n";
+    file << input_esc << "\n";
+    file << input_up << "\n";
+    file << input_down << "\n";
+    file << input_left << "\n";
+    file << input_right << "\n";
+    file << current_point << "\n";
+    file.close();
+}
+void load_config(){
+    ifstream file("save_file.txt");
+    if(!file.is_open()) return;  // 파일 없으면 기본값 유지
+    file >> input_space;
+    file >> input_esc;
+    file >> input_up;
+    file >> input_down;
+    file >> input_left;
+    file >> input_right;
+    file >> current_point;
+    file.close();
+}
 int main(){
     system("cls");
     cout.flush();
     int input;
+    load_config();
     cout<<"Welcome to old game"<<"\n";
     cout<<"input 1 to start\n";
     while(1){
@@ -46,7 +71,7 @@ void game_main(){
             switch(value){
                 case 1:
                     game_play();
-                    break;
+                    return;
                 case 2:
                     game_key();
                     return;
@@ -200,6 +225,7 @@ void game_key(){
                     cout<<"success";
                     break;
             }
+            save_config();
             game_main();
             return;
         }
@@ -240,6 +266,22 @@ int game_exit(){
 void game_play(){
     system("cls");
     cout.flush();
-    cout<<"play";
+    cout<<"wait until the new window";
+    Sleep(100);
+    //for_silhaeng
+    STARTUPINFO si;
+    PROCESS_INFORMATION pi;
+    ZeroMemory(&si,sizeof(si));
+    si.cb=sizeof(si);
+    ZeroMemory(&pi,sizeof(pi));
+    //end.
+    if(!CreateProcess("C:\\Users\\USER\\OneDrive\\Desktop\\project\\old_game\\main_game.exe",NULL,
+    NULL,NULL,FALSE,CREATE_NEW_CONSOLE,
+    NULL,NULL,&si,&pi)){
+        printf("error: %d\nretrying process",GetLastError);
+        system("pause");
+    }
+    CloseHandle(pi.hProcess);
+    CloseHandle(pi.hThread);
 }
 //20*10;
